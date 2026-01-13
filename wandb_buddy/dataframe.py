@@ -74,11 +74,11 @@ def load_runs(
                     "id": run.id,
                     "state": run.state,
                     "created_at": run.created_at,
+                    **run.summary,
+                    **run.config,
                     "heartbeat_at": run.heartbeat_at,
                     "tags": run.tags,
                     "sweep_id": run.sweep.id if run.sweep else None,
-                    **run.config,
-                    **run.summary,
                 }
                 runs_list.append(run_info)
         except Exception as e:
@@ -86,4 +86,8 @@ def load_runs(
             raise e
 
     runs_df = pd.DataFrame(runs_list)
+
+    if runs_df.sweep_id.isna().all():
+        runs_df = runs_df.drop(columns=["sweep_id"])
+    
     return runs_df
